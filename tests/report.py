@@ -20,7 +20,7 @@ lines = ['# Tested conversions', '', f'{"Every pair the site offers" if not miss
 if missing: lines += ['## Still to be run again', '', 'These pairs passed before the last change to the engine settings and have to be repeated: ' + ', '.join(f'{f.upper()} to {t.upper()}' for _, f, t in missing) + '.', '']
 others = {b: load(b) for b in ('webkit', 'firefox')}
 if any(others.values()):
-    lines += ['## Other browsers', '', '| Browser engine | Passed | Did not pass |', '| --- | --- | --- |']
+    lines += ['## Other browsers', '', 'A shorter check, not every pair. Real Safari, iPhones and Android phones have not been tested.', '', '| Browser engine | Passed | Did not pass |', '| --- | --- | --- |']
     for b, name in (('webkit', 'WebKit, the engine of Safari (Playwright build on Windows)'), ('firefox', 'Firefox')):
         rs = [r for x in others[b].values() for r in x]
         if rs: lines.append(f"| {name} | {sum(r['ok'] for r in rs)} of {len(rs)} | {', '.join(sorted({r['name'] + ' to ' + str(r.get('to')) for r in rs if not r['ok']})) or 'none'} |")

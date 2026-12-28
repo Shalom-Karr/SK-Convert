@@ -142,11 +142,14 @@ async function frameFor({ html, own }, width) {
   for (const p of doc.querySelectorAll('body > p, body > h1, body > h2, body > h3, body > ul, body > ol, body > table, body > blockquote, td, li')) if (!p.hasAttribute('dir')) p.setAttribute('dir', 'auto');
   doc.head.insertAdjacentHTML('beforeend', `<style>${layoutCss}</style>`);
   frame.srcdoc = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  // A font or picture that never answers must not hold up the whole document.
+  const within = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
+  const loaded = new Promise(ok => { frame.onload = ok; });
   document.body.append(frame);
-  await new Promise(ok => { frame.onload = ok; });
+  await within(loaded, 15000);
   const d = frame.contentDocument;
-  await Promise.all(['400 12px SKC', '700 12px SKC', 'italic 400 12px SKC', 'italic 700 12px SKC', '400 12px "SKC Mono"'].map(f => d.fonts.load(f, 'a\u05d0')));
-  await Promise.all([...d.images].map(i => i.decode().catch(() => {})));
+  await within(Promise.all(['400 12px SKC', '700 12px SKC', 'italic 400 12px SKC', 'italic 700 12px SKC', '400 12px "SKC Mono"'].map(f => d.fonts.load(f, 'a\u05d0'))), 10000);
+  await within(Promise.all([...d.images].map(i => i.decode().catch(() => {}))), 10000);
   frame.style.height = d.documentElement.scrollHeight + 'px';
   return frame;
 }

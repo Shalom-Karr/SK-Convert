@@ -1,20 +1,19 @@
 # Tested conversions
 
-The pairs below, 559 in all, were converted by the site itself in Chromium on Windows with its security policy switched on. Each result was then opened with a different program: ffprobe and FFmpeg for video and audio, Pillow for pictures, PyMuPDF for PDFs, openpyxl and Python for data, fontTools for fonts. This file is written by `tests/report.py` and is refused if a pair is missing or fails.
+Every pair the site offers, 565 in all, was converted by the site itself in Chromium on Windows with its security policy switched on. Each result was then opened with a different program: ffprobe and FFmpeg for video and audio, Pillow for pictures, PyMuPDF for PDFs, openpyxl and Python for data, fontTools for fonts. This file is written by `tests/report.py` and is refused if a pair is missing or fails.
 
 The samples are made by `tests/make_samples.py`, except the two RAR files. RAR archives can only be made with a paid program, so those come from the test suite of [libarchive](https://github.com/libarchive/libarchive).
 
 They are small, clean files. Real files vary more, so a pair on this list can still fail on an unusual codec or a damaged file.
 
-## Still to be run again
-
-These pairs passed before the last change to the engine settings and have to be repeated: AVI to MKV, AVI to MOV, AVI to MP4, DV to MKV, DV to MOV, DV to MP4.
-
 ## Other browsers
+
+A shorter check, not every pair. Real Safari, iPhones and Android phones have not been tested.
 
 | Browser engine | Passed | Did not pass |
 | --- | --- | --- |
-| WebKit, the engine of Safari (Playwright build on Windows) | 267 of 274 | image.avif to bmp, image.avif to ico, image.avif to jpg, image.avif to pdf, image.avif to png, image.avif to tiff, image.avif to webp |
+| WebKit, the engine of Safari (Playwright build on Windows) | 295 of 295 | none |
+| Firefox | 48 of 48 | none |
 
 ## Video
 
@@ -28,16 +27,20 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | WMV | 176x144, 3.14 s, wmv2, picture matches, 3.01 s, 440 Hz tone |
 |  | MPG | 176x144, 3.01 s, mpeg2video, picture matches, 3.02 s, 440 Hz tone |
 |  | GIF | 192x144, 3.00 s, gif, picture matches |
-| video.avi | WEBM | 320x240, 3.04 s, vp8, picture matches, 3.02 s, 440 Hz tone |
+| video.avi | MOV, MP4 | 320x240, 3.04 s, h264, picture matches, 3.02 s, 440 Hz tone |
+|  | WEBM | 320x240, 3.04 s, vp8, picture matches, 3.02 s, 440 Hz tone |
+|  | MKV | 320x240, 3.04 s, h264, picture matches, 3.03 s, 440 Hz tone |
 |  | AIFF, FLAC, M4A, MP3, OGG, OPUS, WAV | 3.02 s, 440 Hz tone |
 |  | WMV | 320x240, 3.13 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
 |  | MPG | 320x240, 3.05 s, mpeg2video, picture matches, 3.02 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
-| video.dv | WEBM | 720x576, 3.01 s, vp8, picture matches, 3.00 s, 439 Hz tone |
+| video.dv | MOV, MP4 | 720x576, 3.00 s, h264, picture matches, 3.00 s, 440 Hz tone |
+|  | WEBM | 720x576, 3.01 s, vp8, picture matches, 3.00 s, 439 Hz tone |
+|  | MKV | 720x576, 3.02 s, h264, picture matches, 3.01 s, 440 Hz tone |
 |  | AVI | 720x576, 3.04 s, mpeg4, picture matches, 3.02 s, 440 Hz tone |
 |  | AIFF, FLAC, MP3, OGG, OPUS, WAV | 3.00 s, 439 Hz tone |
-|  | M4A | 3.00 s, 440 Hz tone |
 |  | WMV | 720x576, 3.09 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
+|  | M4A | 3.00 s, 440 Hz tone |
 |  | MPG | 720x576, 3.01 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 480x360, 3.00 s, gif, picture matches |
 | video.flv | MOV, MP4 | 320x240, 3.04 s, h264, picture matches, 3.03 s, 440 Hz tone |
@@ -63,8 +66,8 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | WMV | 320x240, 3.09 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
 |  | MPG | 320x240, 3.01 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
-| video.mp4 | MOV, MP4 | 320x240, 3.00 s, h264, picture matches, 3.00 s, 439 Hz tone |
-|  | MKV | 320x240, 3.02 s, h264, picture matches, 3.01 s, 439 Hz tone |
+| video.mp4 | MKV | 320x240, 3.02 s, h264, picture matches, 3.01 s, 439 Hz tone |
+|  | MOV, MP4 | 320x240, 3.00 s, h264, picture matches, 3.00 s, 439 Hz tone |
 |  | WEBM | 320x240, 3.01 s, vp8, picture matches, 3.00 s, 439 Hz tone |
 |  | AVI | 320x240, 3.04 s, mpeg4, picture matches, 3.02 s, 440 Hz tone |
 |  | WMV | 320x240, 3.09 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
@@ -87,12 +90,12 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | WMV | 320x240, 3.09 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
 |  | MPG | 320x240, 3.01 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
-| video.ogv | MOV, MP4 | 320x240, 3.00 s, h264, picture matches, 3.00 s, 440 Hz tone |
+| video.ogv | MKV | 320x240, 3.02 s, h264, picture matches, 3.01 s, 440 Hz tone |
 |  | WEBM | 320x240, 3.01 s, vp8, picture matches, 3.00 s, 439 Hz tone |
-|  | MKV | 320x240, 3.02 s, h264, picture matches, 3.01 s, 440 Hz tone |
+|  | MOV, MP4 | 320x240, 3.00 s, h264, picture matches, 3.00 s, 440 Hz tone |
 |  | AVI | 320x240, 3.04 s, mpeg4, picture matches, 3.02 s, 440 Hz tone |
-|  | MP3, OPUS | 3.00 s, 439 Hz tone |
 |  | WMV | 320x240, 3.09 s, wmv2, picture matches, 2.99 s, 440 Hz tone |
+|  | MP3, OPUS | 3.00 s, 439 Hz tone |
 |  | AIFF, FLAC, M4A, OGG, WAV | 3.00 s, 440 Hz tone |
 |  | MPG | 320x240, 3.01 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
@@ -128,11 +131,11 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | MPG | 320x240, 3.01 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
 | video.wmv | MOV, MP4 | 320x240, 3.03 s, h264, picture matches, 3.01 s, 440 Hz tone |
-|  | WEBM | 320x240, 3.08 s, vp8, picture matches, 2.99 s, 440 Hz tone |
 |  | MKV | 320x240, 3.09 s, h264, picture matches, 2.99 s, 440 Hz tone |
+|  | WEBM | 320x240, 3.08 s, vp8, picture matches, 2.99 s, 440 Hz tone |
 |  | AIFF, FLAC, MP3, OGG, OPUS, WAV | 2.99 s, 440 Hz tone |
-|  | M4A | 3.01 s, 440 Hz tone |
 |  | AVI | 320x240, 3.10 s, mpeg4, picture matches, 3.02 s, 440 Hz tone |
+|  | M4A | 3.01 s, 440 Hz tone |
 |  | MPG | 320x240, 3.08 s, mpeg2video, picture matches, 3.00 s, 440 Hz tone |
 |  | GIF | 320x240, 3.00 s, gif, picture matches |
 
@@ -184,8 +187,8 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | PDF | 1 page, colours right |
 |  | ICO | 16, 32, 48 and 256 px, colours right |
 | image.jpg | AVIF, BMP, JPG, PNG, TIFF, WEBP | 200x120, colours right |
-|  | ICO | 16, 32, 48 and 256 px, colours right |
 |  | PDF | 1 page, colours right |
+|  | ICO | 16, 32, 48 and 256 px, colours right |
 | image.pcx | AVIF, BMP, JPG, PNG, TIFF, WEBP | 200x120, colours right |
 |  | PDF | 1 page, colours right |
 |  | ICO | 16, 32, 48 and 256 px, colours right |
@@ -232,20 +235,20 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | MD | marks and words kept |
 |  | TXT | all words kept |
 |  | PDF | 2 pages, searchable text, bold, picture |
-| doc.html | MD | marks and words kept |
-|  | TXT | all words kept |
+| doc.html | TXT | all words kept |
+|  | MD | marks and words kept |
 |  | PDF | 1 page, searchable text, bold, picture |
 | doc.md | HTML | headings, bold and words kept |
 |  | TXT | all words kept |
 |  | PDF | 1 page, searchable text |
 | doc.odt | HTML | headings, bold and words kept |
-|  | PDF | 1 page, searchable text, bold, picture |
 |  | TXT | all words kept |
+|  | PDF | 1 page, searchable text, bold, picture |
 |  | MD | marks and words kept |
-| doc.pdf | TXT | text of both pages |
-|  | JPG, PNG | 2 pages at 150 dpi, colours and words right |
-| doc.pptx | HTML, TXT | all words kept |
-|  | MD | marks and words kept |
+| doc.pdf | JPG, PNG | 2 pages at 150 dpi, colours and words right |
+|  | TXT | text of both pages |
+| doc.pptx | MD | marks and words kept |
+|  | HTML, TXT | all words kept |
 | doc.rtf | HTML, TXT | all words kept |
 |  | PDF | 1 page, searchable text |
 | doc.txt | HTML | all words kept |
@@ -288,10 +291,10 @@ These pairs passed before the last change to the engine settings and have to be 
 |  | TXT | both lines |
 | subs.sbv | SRT, VTT | both lines and their times |
 |  | TXT | both lines |
-| subs.srt | TXT | both lines |
-|  | VTT | both lines and their times |
-| subs.vtt | SRT | both lines and their times |
+| subs.srt | VTT | both lines and their times |
 |  | TXT | both lines |
+| subs.vtt | TXT | both lines |
+|  | SRT | both lines and their times |
 
 ## Fonts
 
