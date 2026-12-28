@@ -1,0 +1,33 @@
+{
+  "name": "sk-convert",
+  "private": true,
+  "type": "module",
+  "description": "Browser file converter. The site itself has no build step; these packages are only copied into site/vendor by tools/vendor.mjs.",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs",
+    "test": "node tests/unit.mjs"
+  },
+  "devDependencies": {
+    "@ffmpeg/core": "^0.13.0",
+    "@ffmpeg/core-mt": "^0.13.0",
+    "@jsquash/avif": "^2.1.1",
+    "@jsquash/webp": "^1.5.0",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "ag-psd": "^34.4.1",
+    "esbuild": "^0.28.2",
+    "fast-xml-parser": "^5.12.2",
+    "fflate": "^0.8.4",
+    "js-yaml": "^5.6.1",
+    "libarchive.js": "^2.0.2",
+    "libheif-js": "^1.23.7",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.4",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "smol-toml": "^1.9.1",
+    "turndown": "^7.2.5",
+    "utif2": "^4.1.0",
+    "woff2-encoder": "^2.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

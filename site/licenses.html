@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licenses and credits - SK Convert</title>
+<meta name="description" content="The open-source libraries and fonts inside SK Convert, with their versions, licenses and source code.">
+<link rel="canonical" href="https://convert.shalomkarr.com/licenses.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">SK Convert</a><nav aria-label="Site"><a href="/">Back to the converter</a></nav></header>
+<main class="page">
+<h1>Licenses and credits</h1>
+<p>SK Convert stands on other people's work. Each library below is served from this site as its authors published it, bundled or compressed; the one change is that woff2-encoder's use of the Function constructor is replaced, because this site's security policy forbids it. "Text" is the full license.</p>
+<h2>The video and audio engine</h2>
+<p>Video and audio go through <a href="https://ffmpeg.org/">FFmpeg</a>, in the WebAssembly build made by <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a>. That build is under the GNU General Public License, version 2 or later, because it includes <a href="https://www.videolan.org/developers/x264.html">x264</a> and other GPL libraries. It runs as a separate program in its own worker. The complete source and build scripts for this version are at <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">github.com/ffmpegwasm/ffmpeg.wasm</a>.</p>
+<h2>iPhone pictures</h2>
+<p>HEIC pictures are read by <a href="https://github.com/strukturag/libheif">libheif</a> and <a href="https://github.com/strukturag/libde265">libde265</a> under the GNU Lesser General Public License, version 3. The file <a href="/vendor/libheif.js">libheif.js</a> is separate and unmodified, so you can replace it with your own build.</p>
+<h2>Libraries</h2>
+<table><thead><tr><th>Library</th><th>License</th><th>Full text</th></tr></thead><tbody>
+<!--LIBS-->
+<tr><td><a href="https://github.com/ffmpegwasm/ffmpeg.wasm">@ffmpeg/core</a> 0.13.0</td><td>GPL-2.0-or-later</td><td><a href="/vendor/licenses/ffmpeg-core.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/ffmpegwasm/ffmpeg.wasm">@ffmpeg/core-mt</a> 0.13.0</td><td>GPL-2.0-or-later</td><td><a href="/vendor/licenses/ffmpeg-core-mt.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/jamsinclair/jSquash">@jsquash/avif</a> 2.1.1</td><td>Apache-2.0</td><td><a href="/vendor/licenses/jsquash-avif.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/jamsinclair/jSquash">@jsquash/webp</a> 1.5.0</td><td>Apache-2.0</td><td><a href="/vendor/licenses/jsquash-webp.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/nodable/val-parsers">@nodable/entities</a> 3.1.0</td><td>MIT</td><td><a href="/vendor/licenses/nodable-entities.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Hopding/fontkit">@pdf-lib/fontkit</a> 1.1.1</td><td>MIT</td><td><a href="/vendor/licenses/pdf-lib-fontkit.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Hopding/standard-fonts">@pdf-lib/standard-fonts</a> 1.0.0</td><td>MIT</td><td><a href="/vendor/licenses/pdf-lib-standard-fonts.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Hopding/upng">@pdf-lib/upng</a> 1.0.1</td><td>MIT</td><td><a href="/vendor/licenses/pdf-lib-upng.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/xmldom/xmldom">@xmldom/xmldom</a> 0.8.15</td><td>MIT</td><td><a href="/vendor/licenses/xmldom-xmldom.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/anynum">anynum</a> 1.0.1</td><td>MIT</td><td><a href="/vendor/licenses/anynum.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/beatgammit/base64-js">base64-js</a> 1.5.1</td><td>MIT</td><td><a href="/vendor/licenses/base64-js.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/mwilliamson/dingbat-to-unicode">dingbat-to-unicode</a> 1.0.2</td><td>BSD-2-Clause</td><td><a href="/vendor/licenses/dingbat-to-unicode.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/fast-xml-builder">fast-xml-builder</a> 1.3.4</td><td>MIT</td><td><a href="/vendor/licenses/fast-xml-builder.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/fast-xml-parser">fast-xml-parser</a> 5.12.2</td><td>MIT</td><td><a href="/vendor/licenses/fast-xml-parser.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/101arrowz/fflate">fflate</a> 0.8.4</td><td>MIT</td><td><a href="/vendor/licenses/fflate.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/is-unsafe">is-unsafe</a> 2.0.4</td><td>MIT</td><td><a href="/vendor/licenses/is-unsafe.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/nodeca/js-yaml">js-yaml</a> 5.6.1</td><td>MIT</td><td><a href="/vendor/licenses/js-yaml.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Stuk/jszip">jszip</a> 3.10.2</td><td>(MIT OR GPL-3.0-or-later)</td><td><a href="/vendor/licenses/jszip.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/nika-begiashvili/libarchivejs">libarchive.js</a> 2.0.2</td><td>MIT</td><td><a href="/vendor/licenses/libarchive.js.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/catdad-experiments/libheif-js">libheif-js</a> 1.23.7</td><td>LGPL-3.0</td><td><a href="/vendor/licenses/libheif-js.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/mwilliamson/lop">lop</a> 0.4.2</td><td>BSD-2-Clause</td><td><a href="/vendor/licenses/lop.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/mwilliamson/mammoth.js">mammoth</a> 1.13.1</td><td>BSD-2-Clause</td><td><a href="/vendor/licenses/mammoth.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/markedjs/marked">marked</a> 18.4.4</td><td>MIT</td><td><a href="/vendor/licenses/marked.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/nodeca/pako">pako</a> 1.0.11</td><td>(MIT AND Zlib)</td><td><a href="/vendor/licenses/pako.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/path-expression-matcher">path-expression-matcher</a> 1.6.2</td><td>MIT</td><td><a href="/vendor/licenses/path-expression-matcher.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Hopding/pdf-lib">pdf-lib</a> 1.17.1</td><td>MIT</td><td><a href="/vendor/licenses/pdf-lib.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/mozilla/pdf.js">pdfjs-dist</a> 6.5.438</td><td>Apache-2.0</td><td><a href="/vendor/licenses/pdfjs-dist.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/squirrelchat/smol-toml">smol-toml</a> 1.9.1</td><td>BSD-3-Clause</td><td><a href="/vendor/licenses/smol-toml.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/strnum">strnum</a> 2.5.1</td><td>MIT</td><td><a href="/vendor/licenses/strnum.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/Microsoft/tslib">tslib</a> 1.14.1</td><td>0BSD</td><td><a href="/vendor/licenses/tslib.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/mixmark-io/turndown">turndown</a> 7.2.5</td><td>MIT</td><td><a href="/vendor/licenses/turndown.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/jashkenas/underscore">underscore</a> 1.13.9</td><td>MIT</td><td><a href="/vendor/licenses/underscore.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/photopea/UTIF.js">utif2</a> 4.1.0</td><td>MIT</td><td><a href="/vendor/licenses/utif2.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/itskyedo/woff2-encoder">woff2-encoder</a> 2.0.0</td><td>MIT</td><td><a href="/vendor/licenses/woff2-encoder.txt">Text</a></td></tr>
+<tr><td><a href="https://git.sheetjs.com/SheetJS/sheetjs">xlsx</a> 0.20.3</td><td>Apache-2.0</td><td><a href="/vendor/licenses/xlsx.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/NaturalIntelligence/xml-naming">xml-naming</a> 0.3.1</td><td>MIT</td><td><a href="/vendor/licenses/xml-naming.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/oozcitak/xmlbuilder-js">xmlbuilder</a> 10.1.1</td><td>MIT</td><td><a href="/vendor/licenses/xmlbuilder.txt">Text</a></td></tr>
+<!--/LIBS-->
+</tbody></table>
+<h2>Fonts</h2>
+<table><thead><tr><th>Font</th><th>License</th><th>Full text</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/evilmartians/mono">Martian Mono</a></td><td>SIL Open Font License 1.1</td><td><a href="/fonts/OFL-MartianMono.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/schibsted/schibsted-grotesk">Schibsted Grotesk</a></td><td>SIL Open Font License 1.1</td><td><a href="/fonts/OFL-SchibstedGrotesk.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/googlefonts/opensans">Open Sans</a> (inside PDFs)</td><td>SIL Open Font License 1.1</td><td><a href="/fonts/OFL-OpenSans.txt">Text</a></td></tr>
+<tr><td><a href="https://github.com/googlefonts/cousine">Cousine</a> (inside PDFs)</td><td>SIL Open Font License 1.1</td><td><a href="/fonts/OFL-Cousine.txt">Text</a></td></tr>
+</tbody></table>
+</main>
+<footer><p><a href="/">SK Convert</a> by <a href="https://shalomkarr.com">Shalom Karr</a>.</p></footer>
+</body>
+</html>

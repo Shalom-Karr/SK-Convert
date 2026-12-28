@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SK Convert: change file types in your browser, nothing uploaded</title>
+<meta name="description" content="Drop in videos, music, pictures, documents, spreadsheets, archives, subtitles or fonts and turn them into the type you need. Your browser does the work, so the files never leave your device.">
+<link rel="canonical" href="https://convert.shalomkarr.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://convert.shalomkarr.com/">
+<meta property="og:site_name" content="SK Convert">
+<meta property="og:title" content="SK Convert: change file types in your browser">
+<meta property="og:description" content="Video, audio, pictures, documents, spreadsheets, archives, subtitles and fonts. Nothing is uploaded.">
+<meta property="og:image" content="https://convert.shalomkarr.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The letters .wmv turning into .mp4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SK Convert: change file types in your browser">
+<meta name="twitter:description" content="Video, audio, pictures, documents, spreadsheets, archives, subtitles and fonts. Nothing is uploaded.">
+<meta name="twitter:image" content="https://convert.shalomkarr.com/og.png">
+<meta name="theme-color" content="#e4ecfb">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/martian-mono-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to the converter</a>
+<header class="top">
+  <a class="brand" href="/">SK Convert</a>
+  <nav aria-label="Site">
+    <a href="#types">What it converts</a>
+    <a href="https://github.com/Shalom-Karr/SK-Convert">Source</a>
+    <a href="https://shalomkarr.com">shalomkarr.com</a>
+  </nav>
+</header>
+
+<main>
+  <section id="app" aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">Change a file into the type you need</h1>
+      <p>Your browser does the converting. Nothing is uploaded.</p>
+    </div>
+
+    <div id="drop" class="drop">
+      <div class="hero" id="hero" aria-hidden="true"><span>.wmv</span><i></i><span class="now">.mp4</span></div>
+      <div class="drop-text">
+        <button type="button" id="pick" class="main">Choose files</button>
+        <p>or drop files and folders here</p>
+      </div>
+      <input type="file" id="input" multiple hidden>
+    </div>
+
+    <div id="work" hidden>
+      <div class="bar">
+        <button type="button" id="go" class="main">Convert</button>
+        <button type="button" id="stop" class="plain" hidden>Cancel</button>
+        <button type="button" id="zip" class="main second" hidden>Download all as ZIP</button>
+        <label id="qualityBox">Quality
+          <select id="quality"><option value="small">Smaller file</option><option value="balanced" selected>Balanced</option><option value="high">Best quality</option></select></label>
+        <label id="sizeBox">Longest side
+          <select id="longest"><option value="0" selected>Keep size</option><option value="3840">3840 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="640">640 px</option></select></label>
+        <label id="joinBox" class="check"><input type="checkbox" id="join"> Put all pictures in one PDF</label>
+        <button type="button" id="clear" class="plain">Clear list</button>
+      </div>
+      <p id="summary" class="summary" role="status"></p>
+      <div id="groups"></div>
+    </div>
+    <noscript><p class="noscript">The converting is done by JavaScript in this page, so it has to be switched on.</p></noscript>
+  </section>
+
+  <section class="how" aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol>
+      <li><strong>Drop in your files.</strong> Mix any types. Each one is recognised by what is inside it, not only by its name.</li>
+      <li><strong>Pick what they become.</strong> The usual choice is already filled in.</li>
+      <li><strong>Convert and download.</strong> One by one, or everything in a ZIP.</li>
+    </ol>
+  </section>
+
+  <section id="types" aria-labelledby="types-title">
+    <h2 id="types-title">What it converts</h2>
+    <p>This list is the whole list. A type that is not here gets a plain message instead of a broken file. Every pair was run on sample files and the results checked; <a href="https://github.com/Shalom-Karr/SK-Convert/blob/main/docs/TESTED.md">see the test record</a>.</p>
+    <div id="typeList" class="types"></div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">Good to know</h2>
+    <dl class="limits">
+      <div><dt>Video takes time</dt><dd>A browser converts video more slowly than a desktop program, and phones are slower still because they can only use one processor core. When an MKV, MOV or FLV already holds H.264 video, changing it to MP4 only copies the picture, which takes seconds and loses nothing.</dd></div>
+      <div><dt>Big files need memory</dt><dd>The finished file has to fit in the browser's memory, about 2 GB on a computer and much less on a phone. You get a warning before you start. For feature-length video, a desktop program such as HandBrake is the better tool.</dd></div>
+      <div><dt>Documents keep their content, not every detail</dt><dd>Word, OpenDocument and e-book files become PDFs with real text, headings, lists, tables and pictures, but not the exact original layout, fonts, headers or footers. PowerPoint and RTF give their text only.</dd></div>
+      <div><dt>Spreadsheets keep values</dt><dd>Numbers, text, dates and sheets carry over. Colours, charts and column widths do not.</dd></div>
+      <div><dt>Password-protected files stay closed</dt><dd>Protected PDFs, archives and workbooks, and copy-protected music, video and e-books cannot be converted.</dd></div>
+      <div><dt>Nothing leaves your device</dt><dd>The site's security policy tells your browser to refuse connections to any other server, so the page could not send your files elsewhere. The first video or audio job downloads a 12 MB engine to your browser.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://shalomkarr.com">Shalom Karr</a>. Built on open-source libraries: <a href="/licenses.html">licenses and credits</a>. <a href="https://github.com/Shalom-Karr/SK-Convert">Source on GitHub</a>.</p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

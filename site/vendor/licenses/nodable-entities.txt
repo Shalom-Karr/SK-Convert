@@ -1,0 +1,4 @@
+@nodable/entities 3.1.0
+License: MIT
+Author: Amit Gupta (https://solothought.com)
+The package ships no license file; this is what its package.json states.
