@@ -6,8 +6,7 @@ from playwright.sync_api import sync_playwright
 S = server.SAMPLES
 sys.stdout.reconfigure(encoding='utf8')
 name = sys.argv[1] if len(sys.argv) > 1 else 'chromium'
-port = {'chromium': 8781, 'webkit': 8782, 'firefox': 8783}[name]
-server.start(port)
+port = server.start().server_port
 fails = []
 def until(pg, js, seconds=60):
     """The site's policy forbids eval, which wait_for_function needs, so poll instead."""

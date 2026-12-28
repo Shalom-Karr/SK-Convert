@@ -30,7 +30,7 @@ h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -.015e
 .swap::after { content: ""; position: absolute; top: 4%; bottom: 4%; left: calc(var(--p) * 100%); width: max(2px, .05em); background: var(--red); opacity: 0; }
 .swap.moving::after { opacity: 1; }
 .swap span { padding-inline-end: .08em; }
-.hero { margin-inline-start: -.17em; font: 800 calc((100cqw - 2 * clamp(20px, 4vw, 44px) - 6px) / 4.85)/1 "Martian Mono", ui-monospace, monospace; letter-spacing: -.06em; white-space: nowrap; display: flex; color: var(--blue); }
+.hero { margin-inline-start: -.17em; font: 800 calc((100cqw - 2 * clamp(20px, 4vw, 44px) - 6px) / 5.25)/1 "Martian Mono", ui-monospace, monospace; letter-spacing: -.06em; white-space: nowrap; display: flex; color: var(--blue); }
 .hero i { width: .06em; background: var(--red); margin: -.02em .05em -.06em .16em; }
 .hero .now { color: var(--red); padding-inline-end: .08em; }
 

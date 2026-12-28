@@ -43,14 +43,13 @@ def judge(kind, res, seconds):
     bad = [r for r in res if not r['ok']]
     print(f'{browser_name} {kind}: {len(res) - len(bad)}/{len(res)} ok in {seconds:.0f} s', flush=True)
     for r in bad: print('  FAIL', r['name'], r.get('to'), str(r['error'])[:300])
-    if not only: (server.OUT / f'results-{browser_name}-{kind}.json').write_text(json.dumps(res), encoding='utf8')
+    if not only or browser_name != 'chromium': (server.OUT / f'results-{browser_name}-{kind}.json').write_text(json.dumps(res), encoding='utf8')
 
 if recheck:
     for kind in KINDS: judge(kind, json.loads((server.OUT / f'results-{browser_name}-{kind}.json').read_text('utf8')), 0)
     sys.exit()
 server.OUT.mkdir(exist_ok=True)
-port = {'chromium': 8791, 'webkit': 8792, 'firefox': 8793}[browser_name] + 10 * len(KINDS)
-server.start(port)
+port = server.start().server_port
 with sync_playwright() as p:
     b = getattr(p, browser_name).launch()
     for kind in KINDS:
