@@ -1,6 +1,7 @@
 {
   "name": "sk-convert",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "description": "Browser file converter. The site itself has no build step; these packages are only copied into site/vendor by tools/vendor.mjs.",
   "scripts": {

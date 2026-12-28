@@ -53,7 +53,8 @@ async function decode(file, from, opts, ctx) {
   if (from === 'ico') file = await largestIcon(file);
   try { return [await createImageBitmap(file)]; } catch { /* e.g. HEIC outside Safari */ }
   if (from === 'heic') { ctx.onStage?.('Reading the iPhone picture'); return (await callWorker('heic', [file], ctx.signal)).map(fromPixels); }
-  try { return [await viaImg(file)]; } catch { throw new Error(from === 'avif' ? 'This browser cannot read AVIF pictures.' : 'The picture could not be read. It may be damaged.'); }
+  if (from === 'avif') { ctx.onStage?.('Reading the AVIF picture'); return [await createImageBitmap((await convertMedia(file, 'avif', 'png', opts, ctx)).blob)]; }
+  try { return [await viaImg(file)]; } catch { throw new Error('The picture could not be read. It may be damaged.'); }
 }
 function fitted(src, longest, background) {
   const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = longest ? Math.min(1, longest / Math.max(w, h)) : 1;

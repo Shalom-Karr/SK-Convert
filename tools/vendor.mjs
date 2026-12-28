@@ -76,12 +76,14 @@ for (const [pkg, files] of [...used].sort()) {
   const dir = `${NM}/${pkg}`, j = JSON.parse(fs.readFileSync(`${dir}/package.json`));
   const lic = fs.readdirSync(dir).find(f => /^(licen[sc]e|copying)/i.test(f));
   const slug = pkg.replace(/^@/, '').replace('/', '-');
-  const text = lic ? fs.readFileSync(path.join(dir, lic)) : `${pkg} ${j.version}\nLicense: ${j.license}\nAuthor: ${j.author?.name || j.author || 'see the source'}\nThe package ships no license file; this is what its package.json states.\n`;
+  // ffmpeg.wasm ships only the MIT text of its JavaScript wrapper; the compiled engine is GPL.
+  const text = pkg.startsWith('@ffmpeg/') ? `${pkg} ${j.version}: the compiled engine is under the GNU General Public License, version 2 or later (first text). The JavaScript wrapper around it is under the MIT license (second text).\nExact source: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/446408e72652486ca7f759ee777440e93cc81d40 (tag v0.13.0; its Dockerfile names the exact version of every library inside).\n\n${fs.readFileSync('tools/licenses/GPL-2.0.txt', 'utf8')}\n\n${fs.readFileSync(path.join(dir, lic), 'utf8')}` : lic ? fs.readFileSync(path.join(dir, lic)) : `${pkg} ${j.version}\nLicense: ${j.license}\nAuthor: ${j.author?.name || j.author || 'see the source'}\nThe package ships no license file; this is what its package.json states.\n`;
   fs.writeFileSync(`${OUT}/licenses/${slug}.txt`, text);
   const repo = (j.repository?.url || j.repository || j.homepage || '').replace(/^git\+/, '').replace(/^git:/, 'https:').replace(/\.git$/, '').replace(/^github:/, 'https://github.com/').replace(/^ssh:\/\/git@/, 'https://').replace(/^([\w-]+\/[\w.-]+)$/, 'https://github.com/$1');
   rows.push({ pkg, version: j.version, license: typeof j.license === 'string' ? j.license : j.licenses?.map(l => l.type).join(', ') || 'see file', repo, slug, files: [...new Set(files.map(f => f.split('/')[0]))].join(', ') });
 }
 const table = rows.map(r => `<tr><td><a href="${r.repo}">${r.pkg}</a> ${r.version}</td><td>${r.license}</td><td><a href="/vendor/licenses/${r.slug}.txt">Text</a></td></tr>`).join('\n');
+fs.copyFileSync('LICENSE', 'site/LICENSE.txt');
 const page = fs.readFileSync('site/licenses.html', 'utf8');
 fs.writeFileSync('site/licenses.html', page.replace(/<!--LIBS-->[\s\S]*<!--\/LIBS-->/, `<!--LIBS-->\n${table}\n<!--/LIBS-->`));
 

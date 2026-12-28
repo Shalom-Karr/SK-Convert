@@ -15,9 +15,31 @@
 <h1>Licenses and credits</h1>
 <p>SK Convert stands on other people's work. Each library below is served from this site as its authors published it, bundled or compressed; the one change is that woff2-encoder's use of the Function constructor is replaced, because this site's security policy forbids it. "Text" is the full license.</p>
 <h2>The video and audio engine</h2>
-<p>Video and audio go through <a href="https://ffmpeg.org/">FFmpeg</a>, in the WebAssembly build made by <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a>. That build is under the GNU General Public License, version 2 or later, because it includes <a href="https://www.videolan.org/developers/x264.html">x264</a> and other GPL libraries. It runs as a separate program in its own worker. The complete source and build scripts for this version are at <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">github.com/ffmpegwasm/ffmpeg.wasm</a>.</p>
+<p>Video and audio go through <a href="https://ffmpeg.org/">FFmpeg</a>, in the WebAssembly build of <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a> by Jerome Wu and contributors, version 0.13.0. The build is under the <a href="/vendor/licenses/ffmpeg-core.txt">GNU General Public License, version 2 or later</a>, because it includes x264 and x265. You may use, study, share and change it under that license; it comes with no warranty.</p>
+<p>Its exact source is <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/446408e72652486ca7f759ee777440e93cc81d40">ffmpeg.wasm at tag v0.13.0</a>, whose <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/blob/446408e72652486ca7f759ee777440e93cc81d40/Dockerfile">build file</a> fetches these versions:</p>
+<table><thead><tr><th>Part</th><th>License</th><th>Exact source</th></tr></thead><tbody>
+<tr><td>FFmpeg</td><td>GPL-2.0-or-later as built</td><td><a href="https://github.com/FFmpeg/FFmpeg/tree/946fcce07b6dcd0331c8cc609192aeff5e1924f8">946fcce07b</a></td></tr>
+<tr><td>x264</td><td>GPL-2.0-or-later</td><td><a href="https://code.videolan.org/videolan/x264/-/tree/b35605ace3ddf7c1a5d67a2eb553f034aef41d55">b35605ace3</a></td></tr>
+<tr><td>x265 (many-core engine only)</td><td>GPL-2.0-or-later</td><td><a href="https://bitbucket.org/multicoreware/x265_git/src/e444744c03978c1fb4e037168967020cf2648427">e444744c03</a></td></tr>
+<tr><td>libvpx</td><td>BSD-3-Clause</td><td><a href="https://github.com/webmproject/libvpx/tree/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e">6df3ec3455</a></td></tr>
+<tr><td>LAME</td><td>LGPL-2.0-or-later</td><td><a href="https://github.com/ffmpegwasm/lame/tree/2badea1974ae36cb8312afe99cff1e6b3b5decee">2badea1974</a></td></tr>
+<tr><td>libogg</td><td>BSD-3-Clause</td><td><a href="https://github.com/xiph/ogg/tree/be05b13e98b048f0b5a0f5fa8ce514d56db5f822">be05b13e98</a></td></tr>
+<tr><td>libtheora</td><td>BSD-3-Clause</td><td><a href="https://github.com/xiph/theora/tree/8e4808736e9c181b971306cc3f05df9e61354004">8e4808736e</a></td></tr>
+<tr><td>libvorbis</td><td>BSD-3-Clause</td><td><a href="https://github.com/xiph/vorbis/tree/0657aee69dec8508a0011f47f3b69d7538e9d262">0657aee69d</a></td></tr>
+<tr><td>zlib</td><td>Zlib</td><td><a href="https://github.com/madler/zlib/tree/da607da739fa6047df13e66a2af6b8bec7c2a498">da607da739</a></td></tr>
+<tr><td>libwebp</td><td>BSD-3-Clause</td><td><a href="https://github.com/webmproject/libwebp/tree/4fa21912338357f89e4fd51cf2368325b59e9bd9">4fa2191233</a></td></tr>
+<tr><td>FreeType</td><td>FreeType License or GPL-2.0</td><td><a href="https://github.com/freetype/freetype/tree/0a0221a1347e2f1e07c395263540026e9a0aa7c7">0a0221a134</a></td></tr>
+<tr><td>FriBidi</td><td>LGPL-2.1-or-later</td><td><a href="https://github.com/fribidi/fribidi/tree/b93119f5fdc7ea47672cc304c1455ffa6dfe7536">b93119f5fd</a></td></tr>
+<tr><td>HarfBuzz</td><td>MIT</td><td><a href="https://github.com/harfbuzz/harfbuzz/tree/863d3f7787c6df18d20e4535c5906bf3eb803bd5">863d3f7787</a></td></tr>
+<tr><td>libass</td><td>ISC</td><td><a href="https://github.com/libass/libass/tree/4a05d8127f525943ebf45fdc6497c9e665947f0d">4a05d8127f</a></td></tr>
+<tr><td>zimg</td><td>WTFPL</td><td><a href="https://github.com/sekrit-twc/zimg/tree/f819b14e8f39d1282400b0d9543e8ef73c1b2bbd">f819b14e8f</a></td></tr>
+<tr><td>dav1d</td><td>BSD-2-Clause</td><td><a href="https://code.videolan.org/videolan/dav1d/-/tree/54706fc6bc0cdecab7e9593974a4039cc038fca7">54706fc6bc</a></td></tr>
+<tr><td>Opus</td><td>BSD-3-Clause</td><td><a href="https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz">1.6.1</a></td></tr>
+</tbody></table>
+<h2>This site</h2>
+<p>SK Convert itself is free software under the <a href="/LICENSE.txt">GNU General Public License, version 3 or later</a>. Its source is at <a href="https://github.com/Shalom-Karr/SK-Convert">github.com/Shalom-Karr/SK-Convert</a>.</p>
 <h2>iPhone pictures</h2>
-<p>HEIC pictures are read by <a href="https://github.com/strukturag/libheif">libheif</a> and <a href="https://github.com/strukturag/libde265">libde265</a> under the GNU Lesser General Public License, version 3. The file <a href="/vendor/libheif.js">libheif.js</a> is separate and unmodified, so you can replace it with your own build.</p>
+<p>HEIC pictures are read by <a href="https://github.com/strukturag/libheif">libheif</a> and <a href="https://github.com/strukturag/libde265">libde265</a> under the <a href="/vendor/licenses/libheif-js.txt">GNU Lesser General Public License, version 3</a>. The file <a href="/vendor/libheif.js">libheif.js</a> is separate and unmodified, so you can replace it with your own build.</p>
 <h2>Libraries</h2>
 <table><thead><tr><th>Library</th><th>License</th><th>Full text</th></tr></thead><tbody>
 <!--LIBS-->

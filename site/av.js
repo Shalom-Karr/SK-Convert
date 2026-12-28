@@ -4,7 +4,7 @@ const MIME = {
   mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aiff: 'audio/aiff', png: 'image/png',
 };
 const ENGINE_BYTES = 12.3e6, CORES = navigator.hardwareConcurrency || 2;
-// The engine that uses all processor cores is about five times as fast, but it sets aside 1 GB of shared memory from the start,
+// The engine that uses all processor cores is about five times as fast, but it sets aside almost 2 GB while it runs (measured),
 // so it is only for computers with 8 GB or more, one job at a time.
 const touch = navigator.maxTouchPoints > 1 && /Mac|iPhone|iPad|Android/.test(navigator.userAgent);
 let threaded = globalThis.crossOriginIsolated === true && !touch && CORES >= 4 && (navigator.deviceMemory || (CORES >= 8 ? 8 : 4)) >= 8;
