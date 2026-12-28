@@ -1,4 +1,4 @@
-import { FORMATS, KINDS, targetsFor, targetLabel, detect, extOf } from '/formats.js';
+import { FORMATS, KINDS, targetsFor, targetLabel, detect, extOf, sizeCheck } from '/formats.js';
 import { convert } from '/convert.js';
 import { callWorker } from '/worker-call.js';
 
@@ -9,17 +9,10 @@ const time = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Mat
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
-// Several files at once makes up for the engine using one processor core per file.
-const LANES = phone ? 1 : Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+// Several files at once, but only where there is memory to spare; video takes turns in av.js when it uses every core.
+const LANES = phone || (navigator.deviceMemory || 8) < 8 ? 1 : Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 const rows = [];
 let running = null, seq = 0;
-
-function sizeWarning(file, id) {
-  const media = ['video', 'audio'].includes(FORMATS[id][0]), soft = (phone ? media ? 300 : 80 : media ? 1500 : 400) * 1e6;
-  if (!media && file.size > 2e9) return { refuse: `${size(file.size)} is more than a browser can open at once for this type (the limit is about 2 GB).` };
-  if (file.size > soft) return { warn: `${size(file.size)} is a lot for ${phone ? 'a phone browser' : 'a browser tab'}. The result has to fit in memory${media ? phone ? '' : ', about 2 GB at most' : ''}, so it may be slow or stop before the end.` };
-  return {};
-}
 
 async function add(files) {
   const fresh = [];
@@ -28,7 +21,7 @@ async function add(files) {
     const r = { key: ++seq, file, state: 'ready' };
     let d;
     try { d = await detect(file); } catch { d = { refuse: 'This file could not be read. It may have been moved, or it is a folder.' }; }
-    if (d.id) { Object.assign(r, { id: d.id, note: d.note, to: targetsFor(d.id)[0] }, sizeWarning(file, d.id)); }
+    if (d.id) { Object.assign(r, { id: d.id, note: d.note, to: targetsFor(d.id)[0] }, sizeCheck(d.id, file.size, phone)); }
     if (d.refuse || r.refuse) Object.assign(r, { state: 'refused', error: d.refuse || r.refuse });
     rows.push(r); fresh.push(r);
   }

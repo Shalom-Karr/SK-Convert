@@ -1,6 +1,6 @@
 # SK Convert
 
-![SK Convert with a mixed batch of files, some of them finished](docs/screenshot.png)
+![SK Convert with a mixed batch of files, all converted](docs/screenshot.png)
 
 Change files into the type you need, in your browser, with nothing uploaded.
 
@@ -25,8 +25,9 @@ Not every type goes to every other type. [docs/TESTED.md](docs/TESTED.md) lists 
 
 ## Honest limits
 
-- The finished file has to fit in the browser's memory: about 2 GB on a computer, much less on a phone. The page warns before you start.
-- Video is slower than in a desktop program. Computers use all processor cores; phones and tablets use one. H.264 video in MKV, MOV, FLV or TS becomes MP4 without re-encoding.
+- Size limits per file on a computer: video 4 GB, audio 2 GB, archives 500 MB (1 GB unpacked), pictures and documents 200 MB, data 100 MB. Phones have lower ones. The numbers are in `LIMITS` in `site/formats.js`. The page warns at a quarter of the limit, and the finished file must fit in memory.
+- On a computer with 8 GB of memory or more, a video job sets aside at least 1 GB while it runs.
+- Video is slower than in a desktop program. Computers with at least 8 GB of memory use all processor cores; others, phones and tablets use one. H.264 video in MKV, MOV, FLV or TS becomes MP4 without re-encoding.
 - Word, OpenDocument and e-book files keep their text, headings, lists, tables and pictures, not their exact layout. PPTX and RTF give text only.
 - Spreadsheets keep values and sheets, not colours, charts or widths.
 - Not supported: camera RAW, old .doc and .ppt, PDF to Word, OCR, writing HEIC, JPEG XL, Kindle books, anything with a password or copy protection.
@@ -62,6 +63,7 @@ Any static host works. Without the headers in `site/_headers`, video falls back 
 
 ```bash
 pip install playwright pillow pillow-heif python-docx python-pptx openpyxl xlwt pymupdf fonttools brotli pyyaml && playwright install
+node tests/unit.mjs               # recognition of every sample, targets and size limits, no browser
 python tests/server_check.py     # the test server stays inside its folders
 python tests/make_samples.py     # also needs ffmpeg and 7-Zip
 python tests/run_pairs.py        # every advertised pair, checked by other programs

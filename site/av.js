@@ -4,17 +4,19 @@ const MIME = {
   mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aiff: 'audio/aiff', png: 'image/png',
 };
 const ENGINE_BYTES = 12.3e6, CORES = navigator.hardwareConcurrency || 2;
-// The engine that uses all processor cores is about five times as fast, but needs shared memory and more of it than phones and tablets give.
+// The engine that uses all processor cores is about five times as fast, but it sets aside 1 GB of shared memory from the start,
+// so it is only for computers with 8 GB or more, one job at a time.
 const touch = navigator.maxTouchPoints > 1 && /Mac|iPhone|iPad|Android/.test(navigator.userAgent);
-let threaded = globalThis.crossOriginIsolated === true && !touch && CORES >= 4;
-const base = () => threaded ? '/vendor/ffmpeg-mt/' : '/vendor/ffmpeg/';
+let threaded = globalThis.crossOriginIsolated === true && !touch && CORES >= 4 && (navigator.deviceMemory || (CORES >= 8 ? 8 : 4)) >= 8;
+const base = many => many ? '/vendor/ffmpeg-mt/' : '/vendor/ffmpeg/';
 
-let engine, turn = Promise.resolve();
-/** Download, unpack and compile the engine once per visit. */
-export function loadEngine(onProgress) {
-  engine ||= (async () => {
+const engines = {};
+let turn = Promise.resolve();
+/** Download, unpack and compile an engine once per visit; many = the many-core one. */
+export function loadEngine(many, onProgress) {
+  return engines[many] ||= (async () => {
     if (typeof WebAssembly === 'undefined') throw new Error('This browser cannot run the video engine. A current Chrome, Edge, Firefox or Safari can.');
-    const res = await fetch(base() + 'ffmpeg-core.wasm.bin');
+    const res = await fetch(base(many) + 'ffmpeg-core.wasm.bin');
     if (!res.ok) throw new Error('The video engine could not be downloaded. Check the connection and try again.');
     const reader = res.body.getReader(), parts = [];
     let got = 0;
@@ -27,18 +29,19 @@ export function loadEngine(onProgress) {
     let bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
     if (bytes[0] === 0x1f) bytes = (await import('/vendor/fflate.js')).gunzipSync(bytes);
     return WebAssembly.compile(bytes);
-  })().catch(e => { engine = null; throw e; });
-  return engine;
+  })().catch(e => { delete engines[many]; throw e; });
 }
 
-function plan(probe, from, to, { quality = 'balanced', longest = 0 }) {
+function plan(probe, from, to, { quality = 'balanced', longest = 0 }, many) {
   const q = { small: 0, balanced: 1, high: 2 }[quality];
   const pic = s => s.disposition?.attached_pic;
   const v = probe.streams.find(s => s.codec_type === 'video' && !pic(s)), a = probe.streams.find(s => s.codec_type === 'audio');
   const cover = probe.streams.find(s => s.codec_type === 'video' && pic(s));
   if (!v && !a) throw explain(probe.log);
   const duration = Number(probe.format.duration) || Math.max(0, ...probe.streams.map(s => Number(s.duration) || 0));
-  const out = `/out.${to}`, job = (runs, note) => ({ runs: threaded ? runs.map(r => ['-threads', Math.min(CORES, 12), ...r.slice(0, -1), '-threads', Math.min(CORES, 12), r.at(-1)]) : runs, output: out, mime: MIME[to], duration, note });
+  const out = `/out.${to}`,
+    // The many-core engine has 64 threads in all; ffmpeg fails if reading, filters and x264 together ask for more.
+    job = (runs, note) => ({ runs: many ? runs.map(r => ['-filter_threads', 2, '-filter_complex_threads', 2, '-threads', Math.min(CORES, 4), ...r.slice(0, -1), '-threads', Math.min(CORES, 12), r.at(-1)]) : runs, output: out, mime: MIME[to], duration, note });
   const fit = longest
     ? `scale=w='min(${longest},iw)':h='min(${longest},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2`
     : 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
@@ -88,6 +91,7 @@ function explain(log = []) {
   const why = /moov atom not found/i.test(t) ? 'The file is incomplete: its index is missing. This happens when a recording or download stopped early.'
     : /encrypted|drm|protected/i.test(t) ? 'The file looks copy-protected, so it cannot be converted.'
     : /memory|Cannot allocate|out of bounds/i.test(t) ? 'The browser ran out of memory. Try a smaller size, a lower quality, or a computer instead of a phone.'
+    : /opening encoder/i.test(t) ? 'The engine could not start writing this type from this file. Another target may work.'
     : /Decoder .* not found|Unknown decoder|unknown codec|could not find codec/i.test(t) ? 'It uses a codec this engine cannot read.'
     : /Invalid data|Invalid argument|End of file|Error opening input/i.test(t) ? 'The file is damaged or is not really a media file.' : 'The engine could not convert this file.';
   const last = log.filter(l => /error|invalid|unknown|unsupported|not found|failed/i.test(l)).pop();
@@ -96,7 +100,8 @@ function explain(log = []) {
 
 /** Convert one file. Resolves to {blob, note}. */
 export async function convertMedia(file, from, to, opts, ctx) {
-  if (!threaded) return attempt(file, from, to, opts, ctx);
+  // Sound and stills gain nothing from many cores, and that engine takes a second to start.
+  if (!threaded || !['mp4', 'webm', 'mkv', 'mov', 'avi', 'wmv', 'mpg', 'gif'].includes(to)) return attempt(false, file, from, to, opts, ctx);
   // One file at a time here: it already uses every core.
   const mine = turn;
   let release;
@@ -105,39 +110,39 @@ export async function convertMedia(file, from, to, opts, ctx) {
     ctx.onStage?.('Waiting for the file before it');
     await mine;
     ctx.signal?.throwIfAborted();
-    if (threaded) try { return await attempt(file, from, to, opts, ctx); } catch (e) {
-      if (!e.engine) throw e;
+    if (threaded) try { return await attempt(true, file, from, to, opts, ctx); } catch (e) {
+      if (!e.engine && !e.early) throw e;
       console.warn('The many-core engine gave up, using the single-core one.', e);
-      threaded = false; engine = null;
+      if (e.engine) threaded = false;
     }
-    return await attempt(file, from, to, opts, ctx);
+    return await attempt(false, file, from, to, opts, ctx);
   } finally { release(); }
 }
 
-async function attempt(file, from, to, opts, { signal, onProgress = () => {}, onStage = () => {} }) {
+async function attempt(many, file, from, to, opts, { signal, onProgress = () => {}, onStage = () => {} }) {
   onStage('Getting the video engine (12 MB, once)');
-  const module = await loadEngine(p => onProgress(null, p));
+  const module = await loadEngine(many, p => onProgress(null, p));
   signal?.throwIfAborted();
   onStage('Reading the file');
   const worker = new Worker('/av-worker.js');
-  let note = '', watchdog;
+  let note = '', watchdog, moved = false;
   try {
     return await new Promise((resolve, reject) => {
       signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
       const broken = e => reject(Object.assign(e, { engine: true }));
       // Threads can lock up; without a sign of life for a minute, the single-core engine takes over.
-      const alive = () => { clearTimeout(watchdog); if (threaded) watchdog = setTimeout(() => broken(new Error('The video engine stopped responding.')), 60000); };
+      const alive = () => { clearTimeout(watchdog); if (many) watchdog = setTimeout(() => broken(new Error('The video engine stopped responding.')), 60000); };
       alive();
       worker.onerror = e => broken(explain([e.message || '']));
       worker.onmessage = ({ data }) => {
         alive();
         if (data.probe) {
-          try { const p = plan(data.probe, from, to, opts); note = p.note; onStage('Converting'); worker.postMessage({ ...p, runs: p.runs.map(r => r.map(String)) }); } catch (e) { reject(e); }
-        } else if ('progress' in data) onProgress(data.progress, null, data.seconds);
+          try { const p = plan(data.probe, from, to, opts, many); note = p.note; onStage('Converting'); worker.postMessage({ ...p, runs: p.runs.map(r => r.map(String)) }); } catch (e) { reject(e); }
+        } else if ('progress' in data) { moved ||= data.seconds > 5; onProgress(data.progress, null, data.seconds); }
         else if (data.done) resolve({ blob: data.done, note });
-        else if (data.error === 'ffmpeg') reject(explain(data.log)); else broken(explain([data.error]));
+        else if (data.error === 'ffmpeg') reject(Object.assign(explain(data.log), { early: !moved })); else broken(explain([data.error]));
       };
-      worker.postMessage({ module, base: base(), file, ext: from });
+      worker.postMessage({ module, base: base(many), file, ext: from });
     });
   } finally { clearTimeout(watchdog); worker.terminate(); }
 }

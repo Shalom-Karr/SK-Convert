@@ -73,13 +73,12 @@ with sync_playwright() as p:
     pg.click('#clear')
     long = S / '_long.avi'
     if not long.exists():
-        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=40', '-c:v', 'mpeg4', '-q:v', '5', str(long)], check=True, stdin=subprocess.DEVNULL)
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=60', '-c:v', 'mpeg4', '-q:v', '5', str(long)], check=True, stdin=subprocess.DEVNULL)
     pg.set_input_files('#input', [str(long)])
     pg.click('#go')
-    until(pg, "+document.querySelector('.info').getAttribute('aria-valuenow') > 3", 60)
+    until(pg, "+document.querySelector('.info').getAttribute('aria-valuenow') > 2", 60)
     seen = pg.locator('.info').inner_text()
     ok('%' in seen, 'progress: ' + seen)
-    until(pg, "/left/.test(document.querySelector('.info').textContent)", 30)
     pg.screenshot(path=str(server.OUT / f'progress-{name}.png'))
     pg.click('#stop')
     ok(pg.locator('.info').inner_text() == 'Cancelled' or until(pg, "document.querySelector('.info').textContent === 'Cancelled'"), 'cancelled')

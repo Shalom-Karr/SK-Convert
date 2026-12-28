@@ -62,6 +62,19 @@ export function targetLabel(from, to) {
   return { html: 'HTML', md: 'Markdown', txt: 'Text' }[to] || to.toUpperCase();
 }
 
+// Largest file per kind in MB: [computer, phone]. Video and audio are read from disk in pieces and only the result is held;
+// everything else is opened whole and needs several times its size while it is worked on.
+export const LIMITS = { video: [4000, 500], audio: [2000, 300], image: [200, 50], doc: [200, 50], data: [100, 20], archive: [500, 100], subs: [20, 20], font: [50, 50] };
+const mb = n => n >= 1e9 ? `${(n / 1e9).toFixed(1).replace('.0', '')} GB` : `${Math.round(n / 1e6)} MB`;
+
+/** {refuse} above the limit for the kind, {warn} above a quarter of it, {} otherwise. */
+export function sizeCheck(id, bytes, phone) {
+  const kind = FORMATS[id][0], max = LIMITS[kind][phone ? 1 : 0] * 1e6, media = kind === 'video' || kind === 'audio';
+  if (bytes > max) return { refuse: `This file is ${mb(bytes)}. The most this site takes for ${KINDS[kind].toLowerCase()} is ${mb(max)}${phone ? ' on a phone' : ''}, so that it does not fill up your ${phone ? 'phone' : 'computer'}'s memory.${media ? ' A desktop program such as HandBrake is the better tool for it.' : ''}` };
+  if (bytes > max / 4) return { warn: `${mb(bytes)} is a lot for a browser. ${media ? 'The result has to fit in memory, so it may be slow or stop before the end' : 'It may use several times that much memory while it works'}. Close other tabs first.` };
+  return {};
+}
+
 const BY_EXT = {};
 for (const [id, [, , more]] of Object.entries(FORMATS)) for (const e of [id, ...(more ? more.split(' ') : [])]) BY_EXT[e] = id;
 
@@ -82,7 +95,7 @@ const REFUSE = {};
 for (const [exts, why] of Object.entries(CANNOT)) for (const e of exts.split(' ')) REFUSE[e] = why;
 
 export const extOf = name => (/\.([a-z0-9]{1,8})$/i.exec(name)?.[1] || '').toLowerCase();
-export const baseOf = name => name.replace(/\.tar\.(gz|bz2|xz)$/i, '').replace(/(.)\.[a-z0-9]{1,8}$/i, '$1');
+export const baseOf = name => name.replace(/(.)(\.tar\.(gz|bz2|xz)|\.[a-z0-9]{1,8})$/i, '$1');
 
 const latin = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
 

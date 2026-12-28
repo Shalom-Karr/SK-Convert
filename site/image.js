@@ -57,6 +57,7 @@ async function decode(file, from, opts, ctx) {
 }
 function fitted(src, longest, background) {
   const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = longest ? Math.min(1, longest / Math.max(w, h)) : 1;
+  if (w * h > 120e6) throw new Error(`This picture is ${w} by ${h} pixels. The most this site takes is 120 million pixels.`);
   const c = newCanvas(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))), g = c.getContext('2d', { willReadFrequently: true });
   if (background) { g.fillStyle = background; g.fillRect(0, 0, c.width, c.height); }
   g.imageSmoothingQuality = 'high';

@@ -238,7 +238,7 @@ async function data(file, from, to) {
 }
 
 // ---------- archives ----------
-const LIMIT = 2e9, tooBig = () => fail('Unpacked, this archive is larger than 2 GB, which is more than a browser tab can hold.');
+const LIMIT = 1e9, tooBig = () => fail('Unpacked, this archive is larger than 1 GB, the most this site will hold in memory.');
 const safePath = p => p.replace(/\\/g, '/').split('/').filter(s => s && s !== '.' && s !== '..' && !/^[a-z]:$/i.test(s)).join('/');
 const field = (b, o, n) => { const s = b.subarray(o, o + n), z = s.indexOf(0); return new TextDecoder().decode(z < 0 ? s : s.subarray(0, z)); };
 
@@ -284,11 +284,13 @@ async function unpack(file, from) {
     for (let at = v.getUint32(end + 16, true); at + 46 <= b.length && v.getUint32(at, true) === 0x02014b50; at += 46 + v.getUint16(at + 28, true) + v.getUint16(at + 30, true) + v.getUint16(at + 32, true)) if (v.getUint16(at + 8, true) & 1) locked = true;
     if (locked) fail('This ZIP is protected with a password, so it cannot be opened here.');
     let got;
-    try { got = unzipSync(b, { filter: f => { total += f.originalSize; if (total > LIMIT) throw new Error('2GB'); return !f.name.endsWith('/'); } }); }
-    catch (e) { if (e.message === '2GB') tooBig(); fail('This ZIP is damaged, or it uses a compression method that is not supported.'); }
+    try { got = unzipSync(b, { filter: f => { total += f.originalSize; if (total > LIMIT) throw new Error('LIMIT'); return !f.name.endsWith('/'); } }); }
+    catch (e) { if (e.message === 'LIMIT') tooBig(); fail('This ZIP is damaged, or it uses a compression method that is not supported.'); }
     return Object.entries(got).map(([name, d]) => ({ name, data: d }));
   }
   if (from === 'tar') return readTar(b);
+  // The last four bytes of a GZIP file say how large the contents are.
+  if (b.length > 4 && new DataView(b.buffer).getUint32(b.length - 4, true) > LIMIT) tooBig();
   let raw;
   try { raw = gunzipSync(b); } catch { fail('This GZIP file is damaged or cut short.'); }
   return from === 'tgz' || new TextDecoder('latin1').decode(raw.subarray(257, 262)) === 'ustar' ? readTar(raw) : [{ name: file.name.replace(/\.gz$/i, '') || 'file', data: raw }];
@@ -298,7 +300,7 @@ const PACKED = /\.(mp4|mov|mkv|webm|avi|wmv|mp3|m4a|ogg|opus|flac|jpe?g|png|webp
 /** Zip blobs or byte arrays, reading blobs in slices. */
 async function zip(files) {
   const { Zip, ZipPassThrough, ZipDeflate } = await import('/vendor/fflate.js');
-  if (files.reduce((n, f) => n + (f.blob?.size ?? f.data.length), 0) > 4e9) fail('Together these files are over 4 GB, the most one ZIP can hold here. Download them one by one.');
+  if (files.reduce((n, f) => n + (f.blob?.size ?? f.data.length), 0) > 2e9) fail('Together these files are over 2 GB, the most one ZIP can hold here. Download them one by one.');
   const parts = [];
   let error;
   const z = new Zip((e, chunk) => { if (e) error = e; else parts.push(new Blob([chunk])); });

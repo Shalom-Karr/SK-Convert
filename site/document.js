@@ -122,7 +122,7 @@ const FONTS = { regular: 'OpenSans-Regular', bold: 'OpenSans-Bold', italic: 'Ope
 const face = (family, file, weight, style) => `@font-face{font-family:"${family}";src:url("${location.origin}/fonts/pdf/${file}.ttf");font-weight:${weight};font-style:${style}}`;
 // The page is laid out with the same fonts that go into the PDF, so every word lands where the browser put it.
 const layoutCss = face('SKC', FONTS.regular, 400, 'normal') + face('SKC', FONTS.bold, 700, 'normal') + face('SKC', FONTS.italic, 400, 'italic') + face('SKC', FONTS.both, 700, 'italic') + face('SKC Mono', FONTS.mono, '100 900', 'normal')
-  + `html,body{margin:0!important;padding:0!important}*{font-family:SKC,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;text-transform:none!important;font-kerning:none!important;font-variant-ligatures:none!important;font-synthesis:none!important;animation:none!important;transition:none!important}
+  + `html,body{margin:0!important;padding:0!important}body{overflow-wrap:break-word}*{font-family:SKC,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;text-transform:none!important;font-kerning:none!important;font-variant-ligatures:none!important;font-synthesis:none!important;animation:none!important;transition:none!important}
 pre,pre *,code,code *,kbd,samp,tt{font-family:"SKC Mono",monospace!important}.skc-plain{background:none;padding:0;margin:0}img{max-height:860px;object-fit:contain}li{list-style:none!important;position:relative}.skc-mark{position:absolute;inset-inline-start:-1.6em;width:1.3em;text-align:end;white-space:nowrap}.skc-break{border:0!important;margin:0!important;height:0}`;
 
 /** Lay the document out in a hidden frame. No scripts run in it, and the site's security policy blocks anything it links to on other servers. */
@@ -164,7 +164,8 @@ async function toPdf(source, title, { onProgress, signal } = {}) {
     const fonts = {};
     const load = async key => fonts[key] ||= await (async () => {
       const bytes = await (await fetch(`/fonts/pdf/${FONTS[key]}.ttf`)).arrayBuffer(), kit = fontkit.create(new Uint8Array(bytes));
-      return { pdf: await pdf.embedFont(bytes, { subset: true, features: { liga: false, clig: false, kern: false, calt: false } }), kit, up: kit.ascent / (kit.ascent - kit.descent) };
+      document.fonts.add(await new FontFace(key === 'mono' ? 'SKC Mono' : 'SKC', bytes.slice(0), { weight: /bold|both/.test(key) ? '700' : '400', style: /italic|both/.test(key) ? 'italic' : 'normal' }).load());
+      return { pdf: await pdf.embedFont(bytes, { subset: true, features: { liga: false, clig: false, kern: false, calt: false } }), up: kit.ascent / (kit.ascent - kit.descent), has: text => !/[\u0591-\u05c7\u0300-\u036f]/.test(text) && [...text].every(c => kit.hasGlyphForCodePoint(c.codePointAt(0))) };
     })();
     const k = .75 * Math.min(1, cssW / d.documentElement.scrollWidth), pageH = (PH - 2 * M) / k;
     const colour = c => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?\)/.exec(c); return m ? { c: rgb(m[1] / 255, m[2] / 255, m[3] / 255), a: m[4] === undefined ? 1 : +m[4] } : { c: rgb(0, 0, 0), a: 0 }; };
@@ -193,29 +194,31 @@ async function toPdf(source, title, { onProgress, signal } = {}) {
       const st = win.getComputedStyle(n.parentElement);
       if (st.display === 'none') continue;
       const size = parseFloat(st.fontSize), col = colour(st.color), mono = /Mono/.test(st.fontFamily), bold = +st.fontWeight >= 600, it = st.fontStyle !== 'normal';
-      const look = { size, col, font: mono ? 'mono' : bold ? it ? 'both' : 'bold' : it ? 'italic' : 'regular', css: `${it ? 'italic ' : ''}${bold ? 700 : 400} SIZEpx SKC, sans-serif`, line: /underline|line-through/.exec(st.textDecorationLine)?.[0] || (n.parentElement.closest('a[href], u') ? 'underline' : '') };
-      const joinable = st.textAlign !== 'justify';
+      const look = { size, col, font: mono ? 'mono' : bold ? it ? 'both' : 'bold' : it ? 'italic' : 'regular', css: `${it ? 'italic ' : ''}${bold ? 700 : 400} SIZEpx ${mono ? '"SKC Mono"' : 'SKC'}, sans-serif`, line: /underline|line-through/.exec(st.textDecorationLine)?.[0] || (n.parentElement.closest('a[href], u') ? 'underline' : '') };
+      const joinable = st.textAlign !== 'justify', { has } = await load(look.font);
       let last = null;
       for (const m of n.data.matchAll(/\S+/g)) {
-        let from = m.index;
         const end = m.index + m[0].length;
-        range.setStart(n, from); range.setEnd(n, end);
-        const rects = range.getClientRects();
+        range.setStart(n, m.index); range.setEnd(n, end);
+        const rects = [...range.getClientRects()].filter(r => r.width);
         if (!rects.length) continue;
         const pieces = [];
         if (rects.length === 1) pieces.push([m[0], rects[0]]);
-        else for (let i = from + 1; i <= end; i++) { // a word broken over two lines
-          range.setStart(n, from); range.setEnd(n, i);
-          if (i === end) { pieces.push([n.data.slice(from, i), [...range.getClientRects()].pop()]); break; }
-          range.setEnd(n, i + 1);
-          const rs = range.getClientRects();
-          if (rs.length > 1 && Math.abs(rs[rs.length - 1].top - rs[0].top) > 2) { range.setEnd(n, i); pieces.push([n.data.slice(from, i), range.getBoundingClientRect()]); from = i; }
+        else { // broken over two lines, or Hebrew touching Latin or punctuation: one piece per box the browser made
+          for (let i = m.index; i < end;) {
+            const step = n.data.codePointAt(i) > 0xffff ? 2 : 1;
+            range.setStart(n, i); range.setEnd(n, i + step);
+            const c = range.getBoundingClientRect(), x = (c.left + c.right) / 2, y = (c.top + c.bottom) / 2, ch = n.data.slice(i, i + step);
+            const box = c.width ? rects.find(r => x >= r.left - .5 && x <= r.right + .5 && y >= r.top && y <= r.bottom) : null, prev = pieces[pieces.length - 1];
+            if (prev && (!box || box === prev[1])) prev[0] += ch; else pieces.push([ch, box || rects[0]]);
+            i += step;
+          }
         }
         for (const [text, r] of pieces) {
           if (!r.width || !r.height) continue;
-          const ltr = !HEBREW.test(text);
-          if (joinable && ltr && last && last.ltr && Math.abs(last.y - r.top) < 1 && r.left > last.x + last.w - 1 && r.left - last.x - last.w < size * .6 && !/\s{2}|\t/.test(n.data.slice(last.end, m.index))) { last.text += ' ' + text; last.w = r.right - last.x; last.end = end; }
-          else { words.push(last = { ...look, text, x: r.left, y: r.top, w: r.width, h: r.height, ltr, end, node: n }); keep.push([r.top, r.bottom]); }
+          const ltr = !HEBREW.test(text), plain = has(text);
+          if (joinable && ltr && plain && last?.ltr && last.plain && Math.abs(last.y - r.top) < 1 && r.left > last.x + last.w - 1 && r.left - last.x - last.w < size * .6 && !/\s{2}|\t/.test(n.data.slice(last.end, m.index))) { last.text += ' ' + text; last.w = r.right - last.x; last.end = end; }
+          else { words.push(last = { ...look, text, x: r.left, y: r.top, w: r.width, h: r.height, ltr, plain, end }); keep.push([r.top, r.bottom]); }
         }
       }
     }
@@ -252,8 +255,7 @@ async function toPdf(source, title, { onProgress, signal } = {}) {
     for (const [i, t] of words.entries()) {
       if (i % 400 === 0) { signal?.throwIfAborted(); onProgress?.(i / words.length); await new Promise(ok => setTimeout(ok)); }
       const f = await load(t.font), p = pageOf(t.y), base = t.y + t.h * f.up, page = pages[p];
-      const plain = /[\u0591-\u05c7\u0300-\u036f]/.test(t.text) === false && [...t.text].every(c => f.kit.hasGlyphForCodePoint(c.codePointAt(0)));
-      if (plain && (t.ltr || !/[A-Za-z0-9]/.test(t.text))) {
+      if (t.plain && (t.ltr || !/[A-Za-z0-9]/.test(t.text))) {
         // The font engine puts Hebrew letters in reading order itself, but does not flip brackets.
         const s = t.ltr ? t.text : t.text.replace(/[()[\]{}<>]/g, c => MIRROR[c]);
         page.drawText(s, { x: X(t.x), y: Y(base, p), size: t.size * k, font: f.pdf, color: t.col.c, opacity: t.col.a });
@@ -314,7 +316,7 @@ async function fromPdf(file, to, opts, { onProgress, signal }) {
       if (to === 'txt') out.push((await page.getTextContent()).items.map(t => (t.str || '') + (t.hasEOL ? '\n' : '')).join('').trim());
       else {
         const one = page.getViewport({ scale: 1 }), dpi = { small: 96, balanced: 150, high: 300 }[opts.quality || 'balanced'];
-        const view = page.getViewport({ scale: opts.longest ? opts.longest / Math.max(one.width, one.height) : dpi / 72 });
+        const view = page.getViewport({ scale: Math.min(opts.longest ? opts.longest / Math.max(one.width, one.height) : dpi / 72, Math.sqrt(40e6 / (one.width * one.height))) }); // at most 40 million pixels a page
         const c = newCanvas(Math.round(view.width), Math.round(view.height));
         await page.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: view, background: '#fff' }).promise;
         out.push({ blob: await canvasBlob(c, to === 'jpg' ? 'image/jpeg' : 'image/png', { small: .7, balanced: .85, high: .93 }[opts.quality || 'balanced']), name: pdf.numPages > 1 ? `page ${String(i).padStart(String(pdf.numPages).length, '0')}` : '' });

@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 KINDS = args or ['image', 'doc', 'data', 'archive', 'subs', 'font', 'audio', 'video']
 EXTRA = {'image': ['rotated.jpg', 'pages.tiff'], 'archive': ['a.txt.gz', 'v4.rar', 'v5.rar'], 'font': []}
-JS = """async ({files, only, lanes}) => {
+JS = """async ({files, only, lanes, browser}) => {
   const { detect, targetsFor } = await import('/formats.js'), { convert } = await import('/convert.js'), out = [], jobs = [];
   for (const name of files) {
     const file = new File([await (await fetch('/__samples/' + name)).blob()], name), d = await detect(file);
@@ -29,7 +29,7 @@ JS = """async ({files, only, lanes}) => {
     try {
       const got = await convert(j.file, j.from, j.to, {}, {});
       r.note = got.note; r.files = [];
-      for (const [i, f] of got.files.entries()) { const p = `${j.name}/${j.to}/${i}/${f.name}`; await fetch('/__out/' + encodeURIComponent(p), { method: 'POST', body: f.blob }); r.files.push([p, f.name]); }
+      for (const [i, f] of got.files.entries()) { const p = `${browser}/${j.name}/${j.to}/${i}/${f.name}`; await fetch('/__out/' + encodeURIComponent(p), { method: 'POST', body: f.blob }); r.files.push([p, f.name]); }
     } catch (e) { r.error = e.message + (e.detail ? ' | ' + e.detail : ''); }
     r.ms = Math.round(performance.now() - t); out.push(r);
   } }));
@@ -63,7 +63,7 @@ with sync_playwright() as p:
         files = [n for i in ids for n in (f'{kind}.{i}', f'pack.{i}', f'pack.tar.{i}') if n in have] + [n for n in EXTRA.get(kind, []) if n in have]
         t = time.time()
         pg.set_default_timeout(0)
-        res = pg.evaluate(JS, {'files': files, 'only': only, 'lanes': 4})
+        res = pg.evaluate(JS, {'files': files, 'only': only, 'browser': browser_name, 'lanes': 4})
         judge(kind, res, time.time() - t)
         for x in dict.fromkeys(problems): print('  console:', x[:300])
         pg.close()
